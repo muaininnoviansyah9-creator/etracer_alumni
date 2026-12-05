@@ -27,6 +27,7 @@ if (!function_exists('icon')) {
     }
 }
 
+
 if (!function_exists('setting')) {
     function setting(string $k, string $d = ''): string
     {
