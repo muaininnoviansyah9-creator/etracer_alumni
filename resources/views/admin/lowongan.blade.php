@@ -37,38 +37,97 @@
                 <input id="j" type="text" name="judul" value="{{ old('judul', $form['judul'] ?? '') }}" required>
             </div>
 
-            <div class="row2">
-                <div>
-                    <label for="pr">Perusahaan / instansi *</label>
-                    <input id="pr" type="text" name="perusahaan" value="{{ old('perusahaan', $form['perusahaan'] ?? '') }}" required>
-                </div>
-                <div>
-                    <label for="kt">Kategori * <small class="muted">(mis. Mitra Resmi BUMN, Instansi Pemerintah)</small></label>
-                    <input id="kt" type="text" name="kategori" value="{{ old('kategori', $form['kategori'] ?? '') }}" required>
-                </div>
+                                    @php
+                $opsiKategori = ['BUMN / Mitra Resmi BUMN', 'Perusahaan Swasta (BUMS)', 'Instansi Pemerintah / Sekolah / SMK', 'Startup / Teknologi'];
+                $valKategori = old('kategori', $form['kategori'] ?? '');
+                if ($valKategori === 'BUMS') { $valKategori = 'Perusahaan Swasta (BUMS)'; }
+                $isKatLain = $valKategori !== '' && !in_array($valKategori, $opsiKategori) && $valKategori !== '__lainnya__';
+
+                $opsiTipe = ['Full Time', 'Kontrak / PKWT', 'Magang / Internship', 'Part Time / Freelance'];
+                $valTipe = old('tipe', $form['tipe'] ?? '');
+                $isTipeLain = $valTipe !== '' && !in_array($valTipe, $opsiTipe) && $valTipe !== '__lainnya__';
+
+                $opsiLevel = ['Fresh Graduate OK', 'Entry Level / Junior', 'Berpengalaman (Mid / Senior)', 'Semua Jenjang'];
+                $valLevel = old('level', $form['level'] ?? '');
+                $isLevelLain = $valLevel !== '' && !in_array($valLevel, $opsiLevel) && $valLevel !== '__lainnya__';
+
+                $opsiProvinsi = ['Jawa Timur', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Barat', 'DKI Jakarta', 'Banten', 'Luar Pulau Jawa', 'Remote / WFH'];
+                $rawLokasi = (string)($form['lokasi'] ?? '');
+                $pecahLokasi = array_map('trim', explode(',', $rawLokasi));
+                $detProv = count($pecahLokasi) > 1 ? array_pop($pecahLokasi) : '';
+                $detKota = implode(', ', $pecahLokasi);
+                if (!in_array($detProv, $opsiProvinsi) && $detProv !== '') {
+                    $detKota = $rawLokasi;
+                    $detProv = '';
+                }
+            @endphp
+
+            <div>
+                <label for="pr">Perusahaan / instansi *</label>
+                <input id="pr" type="text" name="perusahaan" value="{{ old('perusahaan', $form['perusahaan'] ?? '') }}" required>
             </div>
 
-            <div class="row2">
+            <div class="row2" style="align-items:start;">
                 <div>
-                    <label for="lk">Lokasi *</label>
-                    <input id="lk" type="text" name="lokasi" value="{{ old('lokasi', $form['lokasi'] ?? '') }}" required>
+                    <label for="kt">Kategori *</label>
+                    <select id="kt" name="kategori" onchange="toggleLainnya(this, 'kt_lain')" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach ($opsiKategori as $opt)
+                            <option value="{{ $opt }}" {{ $valKategori === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endforeach
+                        <option value="__lainnya__" {{ ($valKategori === '__lainnya__' || $isKatLain) ? 'selected' : '' }}>Lainnya (ketik manual)...</option>
+                    </select>
+                    <input id="kt_lain" type="text" name="kategori_lainnya" value="{{ old('kategori_lainnya', $isKatLain ? $valKategori : '') }}" placeholder="Tulis kategori lainnya..." style="margin-top:8px; display:{{ ($valKategori === '__lainnya__' || $isKatLain) ? 'block' : 'none' }};">
                 </div>
-                <div>
-                    <label for="tp">Tipe *</label>
-                    <input id="tp" type="text" name="tipe" value="{{ old('tipe', $form['tipe'] ?? '') }}" placeholder="Full Time / Kontrak Tahunan" required>
-                </div>
-            </div>
-
-            <div class="row2">
                 <div>
                     <label for="lv">Level / Keterangan *</label>
-                    <input id="lv" type="text" name="level" value="{{ old('level', $form['level'] ?? '') }}" placeholder="Fresh Grad OK / Entry Level" required>
+                    <select id="lv" name="level" onchange="toggleLainnya(this, 'lv_lain')" required>
+                        <option value="">-- Pilih Level --</option>
+                        @foreach ($opsiLevel as $opt)
+                            <option value="{{ $opt }}" {{ $valLevel === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endforeach
+                        <option value="__lainnya__" {{ ($valLevel === '__lainnya__' || $isLevelLain) ? 'selected' : '' }}>Lainnya (ketik manual)...</option>
+                    </select>
+                    <input id="lv_lain" type="text" name="level_lainnya" value="{{ old('level_lainnya', $isLevelLain ? $valLevel : '') }}" placeholder="Tulis level/keterangan..." style="margin-top:8px; display:{{ ($valLevel === '__lainnya__' || $isLevelLain) ? 'block' : 'none' }};">
+                </div>
+            </div>
+
+            <div class="row2" style="align-items:start;">
+                <div>
+                    <label for="tp">Tipe Pekerjaan *</label>
+                    <select id="tp" name="tipe" onchange="toggleLainnya(this, 'tp_lain')" required>
+                        <option value="">-- Pilih Tipe --</option>
+                        @foreach ($opsiTipe as $opt)
+                            <option value="{{ $opt }}" {{ $valTipe === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endforeach
+                        <option value="__lainnya__" {{ ($valTipe === '__lainnya__' || $isTipeLain) ? 'selected' : '' }}>Lainnya (ketik manual)...</option>
+                    </select>
+                    <input id="tp_lain" type="text" name="tipe_lainnya" value="{{ old('tipe_lainnya', $isTipeLain ? $valTipe : '') }}" placeholder="Tulis tipe pekerjaan..." style="margin-top:8px; display:{{ ($valTipe === '__lainnya__' || $isTipeLain) ? 'block' : 'none' }};">
                 </div>
                 <div>
                     <label for="bt">Batas lamaran</label>
                     <input id="bt" type="date" name="batas" value="{{ old('batas', $form['batas'] ?? '') }}">
                 </div>
             </div>
+
+                        <div>
+                <label for="lk">Lokasi Penempatan *</label>
+                <input id="lk" type="text" name="lokasi" value="{{ old('lokasi', $form['lokasi'] ?? '') }}" placeholder="mis. Cikarang, Jawa Barat" required>
+            </div>
+
+            <script>
+            function toggleLainnya(sel, inputId) {
+                var el = document.getElementById(inputId);
+                if (!el) return;
+                if (sel.value === '__lainnya__') {
+                    el.style.display = 'block';
+                    el.focus();
+                } else {
+                    el.style.display = 'none';
+                    el.value = '';
+                }
+            }
+            </script>
 
             <div>
                 <label for="ds">Deskripsi *</label>
