@@ -17,10 +17,11 @@
         @endif
 
         @if (!empty($resp))
-            <div class="alert neu-inset">Anda sudah mengirim tracer periode ini (status: <strong>{{ $resp['status'] }}</strong>). Menyimpan ulang akan mengirim ulang untuk diverifikasi.</div>
+            <div class="alert neu-inset">Anda sudah mengirim tracer periode ini (status: <strong>{{ $resp['status'] }}</strong>). Kuesioner Tracer Study hanya dapat diisi 1 kali per periode. Untuk memperbarui riwayat pekerjaan, silakan gunakan halaman Profil.</div>
         @endif
 
         <form class="form neu" method="POST" action="{{ url('/tracer') }}" novalidate style="max-width:860px">
+        <fieldset @if(!empty($resp)) disabled @endif style="border:0;padding:0;margin:0">
             @if (!empty($err) || $errors->any())
                 <div class="alert err neu-inset" role="alert">
                     @foreach ($err ?? $errors->all() as $x)
@@ -113,11 +114,16 @@
 
             @if (!empty($terbuka))
                 <div class="actions">
-                    <button class="neu-btn primary" type="submit">Simpan</button>
+                    @if(!empty($resp))
+            <a href="{{ url('/profil') }}" class="neu-btn primary">Kuesioner Terkunci — Update Pekerjaan di Profil</a>
+        @else
+            <button class="neu-btn primary" type="submit">Simpan</button>
+        @endif
                     <a class="neu-btn" href="{{ url('/profil') }}">Batal</a>
                 </div>
             @endif
-        </form>
+                </fieldset>
+    </form>
     </div>
 @endif
 @endsection

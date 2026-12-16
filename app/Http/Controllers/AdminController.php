@@ -309,7 +309,7 @@ class AdminController extends Controller
             'resp' => $resp,
             'ver' => $ver,
             'avgWt' => $avgWt,
-            'ket' => $ketPeriode . ' � ' . $ketTahun,
+            'ket' => $ketPeriode . ' ï¿½ ' . $ketTahun,
             'sk' => status_kerja_opsi(),
             'byStatus' => $byStatus,
             'skala' => $skala,
@@ -337,6 +337,64 @@ class AdminController extends Controller
     }
 
     // --- AKSI POST ADMIN (SIMPAN, EDIT, TOGGLE, HAPUS) ---
+    
+    public function kelolaAdminPost(Request $request)
+    {
+        $currentUser = $this->getAdminUser();
+        $role = is_array($currentUser) ? ($currentUser['role'] ?? '') : ($currentUser->role ?? '');
+
+        if ($role !== 'superadmin') {
+            abort(403, 'Akses Ditolak.');
+        }
+
+        $act = $request->input('act');
+
+        if ($act === 'create') {
+            $request->validate([
+                'username' => 'required|string|max:100|unique:users,username',
+                'email' => 'required|email|max:150|unique:users,email',
+                'password' => 'required|string|min:8',
+            ]);
+
+            $user = new User();
+            $user->username = trim($request->input('username'));
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'name')) {
+                $user->name = trim($request->input('username'));
+            }
+            $user->email = trim($request->input('email'));
+            $user->password = \Illuminate\Support\Facades\Hash::make($request->input('password'));
+            $user->role = 'admin';
+            $user->save();
+
+            return redirect('/admin/kelola-admin')->with('ok', 'Akun admin baru berhasil dibuat.');
+        }
+
+        if ($act === 'reset_pw') {
+            $request->validate([
+                'user_id' => 'required|integer',
+                'new_password' => 'required|string|min:8',
+            ]);
+
+            $user = User::findOrFail((int) $request->input('user_id'));
+            $user->password = \Illuminate\Support\Facades\Hash::make($request->input('new_password'));
+            $user->save();
+
+            return redirect('/admin/kelola-admin')->with('ok', 'Password admin berhasil direset.');
+        }
+
+        if ($act === 'delete') {
+            $userId = (int) $request->input('user_id');
+            $user = User::where('id', $userId)->where('role', 'admin')->first();
+            if ($user) {
+                $user->delete();
+                return redirect('/admin/kelola-admin')->with('ok', 'Akun admin berhasil dihapus.');
+            }
+            return redirect('/admin/kelola-admin')->with('err', 'Akun tidak dapat dihapus.');
+        }
+
+        return redirect('/admin/kelola-admin');
+    }
+
     public function lowonganPost(Request $request)
     {
         $aksi = $request->input('aksi');

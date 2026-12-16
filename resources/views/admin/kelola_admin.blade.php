@@ -1,15 +1,15 @@
-@extends('layouts.app', ['title' => 'Kelola Admin', 'area' => 'admin', 'subTab' => 'kelola-admin'])
+﻿@extends('layouts.app', ['title' => 'Kelola Admin', 'area' => 'admin', 'subTab' => 'kelola-admin'])
 
 @section('content')
 @php
     $currentUser = $u ?? auth()->user();
-    $currentRole = is_array($currentUser) ? ($currentUser['role'] ?? '') : ($currentUser->role ?? '');
+    $currentRole = session('dummy_role') ?? (is_array($currentUser) ? ($currentUser['role'] ?? '') : ($currentUser->role ?? ''));
 @endphp
 
 @if ($currentRole !== 'superadmin')
     <div class="wrap">
         <div class="neu empty">
-            <h2>403 — Akses Ditolak</h2>
+            <h2>403 â€” Akses Ditolak</h2>
             <p class="muted">Halaman <strong>Kelola Admin</strong> hanya dapat diakses oleh <strong>Super Admin</strong>.</p>
             <p style="margin-top:16px">
                 <a class="neu-btn primary" href="{{ url('/admin') }}">Kembali ke Dasbor Admin</a>
@@ -23,8 +23,6 @@
             ...
         </div>
     </div>
-@endif
-@endsection
 <div class="wrap">
     <div class="row2" style="align-items:start;gap:1.5rem">
         <form class="form neu" method="POST" action="{{ url('/admin/kelola-admin') }}">
@@ -88,7 +86,7 @@
                                             <button class="neu-btn sm danger" type="submit">{!! icon('trash', 14) !!}</button>
                                         </form>
                                     @else
-                                        <span class="muted small">—</span>
+                                        <span class="muted small">â€”</span>
                                     @endif
                                 </td>
                             </tr>
@@ -99,4 +97,6 @@
         </div>
     </div>
 </div>
+@endif
 @endsection
+
