@@ -37,7 +37,7 @@
                 <input id="j" type="text" name="judul" value="{{ old('judul', $form['judul'] ?? '') }}" required>
             </div>
 
-                                    @php
+            @php
                 $opsiKategori = ['BUMN / Mitra Resmi BUMN', 'Perusahaan Swasta (BUMS)', 'Instansi Pemerintah / Sekolah / SMK', 'Startup / Teknologi'];
                 $valKategori = old('kategori', $form['kategori'] ?? '');
                 if ($valKategori === 'BUMS') { $valKategori = 'Perusahaan Swasta (BUMS)'; }
@@ -110,7 +110,7 @@
                 </div>
             </div>
 
-                        <div>
+            <div>
                 <label for="lk">Lokasi Penempatan *</label>
                 <input id="lk" type="text" name="lokasi" value="{{ old('lokasi', $form['lokasi'] ?? '') }}" placeholder="mis. Cikarang, Jawa Barat" required>
             </div>
@@ -199,20 +199,31 @@
                                     <span class="badge ok">Aktif</span>
                                 @endif
                             </td>
-                            <td class="td-act">
-                                <a class="neu-btn sm" href="{{ url('/admin/lowongan?edit=' . (int)$j['id']) }}">{!! icon('edit', 14) !!} Ubah</a>
-                                <form method="POST" action="{{ url('/admin/lowongan') }}">
-                                    @csrf
-                                    <input type="hidden" name="aksi" value="toggle">
-                                    <input type="hidden" name="id" value="{{ (int)$j['id'] }}">
-                                    <button class="neu-btn sm" type="submit">{{ !empty($j['aktif']) ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                                </form>
-                                <form method="POST" action="{{ url('/admin/lowongan') }}" data-confirm="Hapus lowongan ini?">
-                                    @csrf
-                                    <input type="hidden" name="aksi" value="hapus">
-                                    <input type="hidden" name="id" value="{{ (int)$j['id'] }}">
-                                    <button class="neu-btn sm danger" type="submit">{!! icon('trash', 14) !!}</button>
-                                </form>
+                            <td class="td-act" style="white-space:nowrap;vertical-align:middle">
+                                <div style="display:inline-flex;align-items:center;gap:6px">
+                                    <a class="neu-btn sm" href="{{ url('/admin/lowongan?edit=' . (int)$j['id']) }}"
+                                       style="display:inline-flex;align-items:center;gap:5px;height:34px;line-height:1;box-sizing:border-box">
+                                        {!! icon('edit', 14) !!} <span>Ubah</span>
+                                    </a>
+                                    <form method="POST" action="{{ url('/admin/lowongan') }}" style="margin:0;display:inline-flex">
+                                        @csrf
+                                        <input type="hidden" name="aksi" value="toggle">
+                                        <input type="hidden" name="id" value="{{ (int)$j['id'] }}">
+                                        <button class="neu-btn sm" type="submit"
+                                                style="display:inline-flex;align-items:center;justify-content:center;height:34px;line-height:1;box-sizing:border-box">
+                                            {{ !empty($j['aktif']) ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url('/admin/lowongan') }}" data-confirm="Hapus lowongan ini?" style="margin:0;display:inline-flex">
+                                        @csrf
+                                        <input type="hidden" name="aksi" value="hapus">
+                                        <input type="hidden" name="id" value="{{ (int)$j['id'] }}">
+                                        <button class="neu-btn sm danger" type="submit"
+                                                style="display:inline-flex;align-items:center;justify-content:center;height:34px;width:34px;padding:0;line-height:1;box-sizing:border-box">
+                                            {!! icon('trash', 14) !!}
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
